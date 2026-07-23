@@ -27,7 +27,7 @@ export default function Wheel({
 }: Props) {
   const segCount = names.length;
   const segAngle = 360 / segCount;
-  const clickable = Boolean(onSegmentClick) && segCount > 1;
+  const clickable = Boolean(onSegmentClick) && segCount > 0;
 
   return (
     <div className="relative aspect-square w-full max-w-[28rem]">
@@ -57,7 +57,7 @@ export default function Wheel({
           const removing = removingIndex === i;
           return (
             <g
-              key={name}
+              key={`${i}-${name}`}
               onClick={clickable && !removing ? () => onSegmentClick?.(i) : undefined}
               style={{
                 cursor: clickable && !removing ? "pointer" : "default",
