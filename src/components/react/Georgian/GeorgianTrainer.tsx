@@ -1,5 +1,6 @@
 import { Button } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FONT_VARIANTS } from "./fonts";
 import { VOWELS, type Vowel } from "./vowels";
 
 const NEXT_DELAY_MS = 800;
@@ -15,6 +16,7 @@ const shuffle = <T,>(items: readonly T[]): T[] => {
 
 export default function GeorgianTrainer() {
   const [current, setCurrent] = useState(0);
+  const [fontIndex, setFontIndex] = useState(0);
   const [options, setOptions] = useState<Vowel[]>([...VOWELS]);
   const [wrong, setWrong] = useState<Set<string>>(new Set());
   const [solved, setSolved] = useState(false);
@@ -24,6 +26,11 @@ export default function GeorgianTrainer() {
     let next = Math.floor(Math.random() * VOWELS.length);
     while (next === previousIndex) next = Math.floor(Math.random() * VOWELS.length);
     setCurrent(next);
+    setFontIndex((prev) => {
+      let nextFont = Math.floor(Math.random() * FONT_VARIANTS.length);
+      while (nextFont === prev) nextFont = Math.floor(Math.random() * FONT_VARIANTS.length);
+      return nextFont;
+    });
     setOptions(shuffle(VOWELS));
     setWrong(new Set());
     setSolved(false);
@@ -61,7 +68,9 @@ export default function GeorgianTrainer() {
   return (
     <section className="flex flex-col items-center gap-8 w-full">
       <div className="flex justify-center items-center bg-background-secondary border border-border rounded-3xl w-48 h-48">
-        <span className="font-semibold text-8xl">{card.ka}</span>
+        <span className="text-8xl" style={FONT_VARIANTS[fontIndex]}>
+          {card.ka}
+        </span>
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         {options.map(({ ru }) => {
