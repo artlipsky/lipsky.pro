@@ -36,8 +36,14 @@ export default function GeorgianTrainer() {
     const next = randomIndexExcept(letters.length, previousIndex);
     setCurrent(next);
     setFontIndex((prev) => randomIndexExcept(FONT_VARIANTS.length, prev));
-    const distractors = shuffle(letters.filter((_, i) => i !== next)).slice(0, MAX_OPTIONS - 1);
-    setOptions(shuffle([letters[next], ...distractors]));
+    // letters sharing the base Russian sound (тʰ/тʼ pairs) always make the cut,
+    // otherwise the paired-stops cards would be answerable without knowing the pair
+    const correct = letters[next];
+    const rest = letters.filter((_, i) => i !== next);
+    const paired = rest.filter((l) => l.ru[0] === correct.ru[0]);
+    const others = shuffle(rest.filter((l) => l.ru[0] !== correct.ru[0]));
+    const distractors = [...paired, ...others].slice(0, MAX_OPTIONS - 1);
+    setOptions(shuffle([correct, ...distractors]));
     setWrong(new Set());
     setSolved(false);
   }, []);

@@ -29,8 +29,20 @@ const CONSONANTS: readonly Letter[] = [
   { ka: "გ", ru: "г" },
 ];
 
+// aspirated stops are marked with х (тх/кх/пх), ejectives read as plain т/к/п
+const STOPS: readonly Letter[] = [
+  { ka: "თ", ru: "тх" },
+  { ka: "ტ", ru: "т" },
+  { ka: "ქ", ru: "кх" },
+  { ka: "კ", ru: "к" },
+  { ka: "ფ", ru: "пх" },
+  { ka: "პ", ru: "п" },
+];
+
 export const LEVELS: readonly Level[] = [
   { id: "vowels", label: "Level 1 — Vowels", letters: VOWELS },
   { id: "consonants", label: "Level 2 — Top consonants", letters: CONSONANTS },
   { id: "mixed", label: "Level 3 — Vowels + consonants", letters: [...VOWELS, ...CONSONANTS] },
+  { id: "stops", label: "Level 4 — Paired stops", letters: STOPS },
+  { id: "all", label: "Level 5 — All learned so far", letters: [...VOWELS, ...CONSONANTS, ...STOPS] },
 ] as const;
