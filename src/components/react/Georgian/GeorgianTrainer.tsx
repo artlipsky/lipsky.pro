@@ -1,10 +1,15 @@
 import { Button, ListBox, ListBoxItem, Select } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FONT_VARIANTS } from "./fonts";
-import { LEVELS, type Letter } from "./letters";
+import { LEVELS, type Letter, type LetterPair, type Level } from "./letters";
 
 const NEXT_DELAY_MS = 800;
 const MAX_OPTIONS = 5;
+
+interface Option {
+  id: string;
+  label: string;
+}
 
 const shuffle = <T,>(items: readonly T[]): T[] => {
   const result = [...items];
@@ -21,29 +26,42 @@ const randomIndexExcept = (count: number, except: number | null) => {
   return index;
 };
 
+const pairId = (first: Letter, second: Letter) => `${first.ru}/${second.ru}`;
+
+const pairOption = (first: Letter, second: Letter): Option => ({
+  id: pairId(first, second),
+  label: `${first.ru} / ${second.ru}`,
+});
+
+const letterOption = ({ ru }: Letter): Option => ({ id: ru, label: ru });
+
 export default function GeorgianTrainer() {
   const [levelId, setLevelId] = useState(LEVELS[0].id);
   const [current, setCurrent] = useState(0);
   const [fontIndex, setFontIndex] = useState(0);
-  const [options, setOptions] = useState<Letter[]>([...LEVELS[0].letters]);
+  const [options, setOptions] = useState<Option[]>(LEVELS[0].letters.map(letterOption));
   const [wrong, setWrong] = useState<Set<string>>(new Set());
   const [solved, setSolved] = useState(false);
   const nextTimerRef = useRef<number | null>(null);
 
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[0];
 
-  const dealCard = useCallback((previousIndex: number | null, letters: readonly Letter[]) => {
-    const next = randomIndexExcept(letters.length, previousIndex);
+  const dealCard = useCallback((previousIndex: number | null, { letters, pairs }: Level) => {
+    const next = randomIndexExcept(pairs ? pairs.length : letters.length, previousIndex);
     setCurrent(next);
     setFontIndex((prev) => randomIndexExcept(FONT_VARIANTS.length, prev));
-    // letters sharing the base Russian sound (тʰ/тʼ pairs) always make the cut,
-    // otherwise the paired-stops cards would be answerable without knowing the pair
-    const correct = letters[next];
-    const rest = letters.filter((_, i) => i !== next);
-    const paired = rest.filter((l) => l.ru[0] === correct.ru[0]);
-    const others = shuffle(rest.filter((l) => l.ru[0] !== correct.ru[0]));
-    const distractors = [...paired, ...others].slice(0, MAX_OPTIONS - 1);
-    setOptions(shuffle([correct, ...distractors]));
+    if (pairs) {
+      setOptions(pairs.map(([a, b]) => pairOption(a, b)));
+    } else {
+      // letters sharing the base Russian sound (т/тх pairs) always make the cut,
+      // otherwise stop-letter cards would be answerable without knowing the pair
+      const correct = letters[next];
+      const rest = letters.filter((_, i) => i !== next);
+      const pairMates = rest.filter((l) => l.ru[0] === correct.ru[0]);
+      const others = shuffle(rest.filter((l) => l.ru[0] !== correct.ru[0]));
+      const distractors = [...pairMates, ...others].slice(0, MAX_OPTIONS - 1);
+      setOptions(shuffle([correct, ...distractors].map(letterOption)));
+    }
     setWrong(new Set());
     setSolved(false);
   }, []);
@@ -57,7 +75,7 @@ export default function GeorgianTrainer() {
 
   // randomize only after hydration so the SSR output stays deterministic
   useEffect(() => {
-    dealCard(null, LEVELS[0].letters);
+    dealCard(null, LEVELS[0]);
   }, [dealCard]);
 
   useEffect(() => clearNextTimer, [clearNextTimer]);
@@ -68,27 +86,28 @@ export default function GeorgianTrainer() {
       if (!nextLevel || nextLevel.id === levelId) return;
       clearNextTimer();
       setLevelId(id);
-      dealCard(null, nextLevel.letters);
+      dealCard(null, nextLevel);
     },
     [levelId, clearNextTimer, dealCard],
   );
 
-  const card = level.letters[current];
+  const displayPair: LetterPair | null = level.pairs ? level.pairs[current] : null;
+  const correctId = displayPair ? pairId(...displayPair) : level.letters[current].ru;
 
   const answer = useCallback(
-    (ru: string) => {
-      if (solved || wrong.has(ru)) return;
-      if (ru !== card.ru) {
-        setWrong((prev) => new Set(prev).add(ru));
+    (id: string) => {
+      if (solved || wrong.has(id)) return;
+      if (id !== correctId) {
+        setWrong((prev) => new Set(prev).add(id));
         return;
       }
       setSolved(true);
       nextTimerRef.current = window.setTimeout(() => {
         nextTimerRef.current = null;
-        dealCard(current, level.letters);
+        dealCard(current, level);
       }, NEXT_DELAY_MS);
     },
-    [solved, wrong, card.ru, current, level.letters, dealCard],
+    [solved, wrong, correctId, current, level, dealCard],
   );
 
   return (
@@ -113,19 +132,34 @@ export default function GeorgianTrainer() {
           </ListBox>
         </Select.Popover>
       </Select>
-      <div className="flex justify-center items-center bg-background-secondary border border-border rounded-3xl w-48 h-48">
-        <span className="text-8xl" style={FONT_VARIANTS[fontIndex]}>
-          {card.ka}
-        </span>
-      </div>
+      {displayPair ? (
+        <div className="flex gap-4">
+          {displayPair.map((letter) => (
+            <div
+              key={letter.ru}
+              className="flex justify-center items-center bg-background-secondary border border-border rounded-3xl w-48 h-48"
+            >
+              <span className="text-8xl" style={FONT_VARIANTS[fontIndex]}>
+                {letter.ka}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex justify-center items-center bg-background-secondary border border-border rounded-3xl w-48 h-48">
+          <span className="text-8xl" style={FONT_VARIANTS[fontIndex]}>
+            {level.letters[current].ka}
+          </span>
+        </div>
+      )}
       <div className="flex flex-wrap justify-center gap-3 max-w-md">
-        {options.map(({ ru }) => {
-          const isCorrect = solved && ru === card.ru;
-          const isWrong = wrong.has(ru);
+        {options.map(({ id, label }) => {
+          const isCorrect = solved && id === correctId;
+          const isWrong = wrong.has(id);
           return (
             <Button
-              key={ru}
-              onPress={() => answer(ru)}
+              key={id}
+              onPress={() => answer(id)}
               size="lg"
               variant="outline"
               className={`min-w-16 ${
@@ -136,7 +170,7 @@ export default function GeorgianTrainer() {
                     : ""
               }`}
             >
-              {ru}
+              {label}
             </Button>
           );
         })}
