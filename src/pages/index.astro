@@ -1,26 +1,115 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Logo from "../components/astro/Logo.astro";
+
+const chapters = [
+  {
+    id: "waves",
+    title: "Waves",
+    paragraphs: [
+      "Everything I do is the same job.",
+      "Light is a wave. Sound is a wave. Your attention, right now, reading this line and not the next one, is a wave too. It rises, it peaks, it decays. Everything that reaches a person arrives through one of these three channels, and all three obey the same laws: frequency, resonance, interference, silence.",
+      "Design is working with light. Music is working with sound. Interfaces are working with attention. I never switch professions. I change the band.",
+      "People call this being multidisciplinary. I call it refusing to learn three sets of rules when one will do.",
+    ],
+  },
+  {
+    id: "light",
+    title: "Light",
+    paragraphs: [
+      "I design things you are not supposed to notice.",
+      "A good foundation sits under other people's work and never asks for credit. Most of what I have made carries no name. It lives inside tools that other people use to build their own things, and they are rightly proud of what they built. The best compliment I get is silence: nobody wrote in to ask why the button felt right.",
+      "Beauty is not a matter of taste. It is a matter of agreement with the medium. Contrast can be measured. Rhythm can be measured. Harmony, it turns out, can be measured too, and the measurements agree with the eye more often than the eye would like to admit.",
+      "I still draw by hand. Paper does not have an undo, and that keeps me honest for about twenty minutes a week.",
+    ],
+  },
+  {
+    id: "sound",
+    title: "Sound",
+    paragraphs: [
+      "I write music. Then I needed to understand the room I was writing it in, so I wrote the room.",
+      "That is how it always goes. A song needs a space. A space has walls. Walls reflect, absorb, and lie about which one they are doing. At some point the only way to hear clearly is to put the physics on paper and let the equation argue back. It usually wins. It once told me that a wall I had declared perfectly absorbent was, in fact, a mirror. I had been playing a concert for my own echo.",
+      "An equation is just another instrument. It is harder to tune than a guitar and much louder when it is wrong.",
+      "Music is the only field where I release things under my own name. I did this on purpose, so there would be at least one place to send the blame.",
+    ],
+  },
+  {
+    id: "attention",
+    title: "Attention",
+    paragraphs: [
+      "Attention is the scarcest material I work with, and the only one that fights back.",
+      "Years ago I drew interfaces where people taught machines what a thing looks like. Click, label, next. Thousands of small acts of patience, and the machines slowly learned to see. Today I draw the interfaces where machines do the work and I teach them what good looks like. I am told this is called progress. From where I sit it is called delegation.",
+      "The best interface is the one that is not there. When a person notices the screen, the screen has lost. When they notice the song, the mix has lost. When they notice the designer, well. That is why this page is mostly text.",
+    ],
+  },
+  {
+    id: "tools",
+    title: "Tools",
+    paragraphs: [
+      "If the tool I need does not exist, I build it. I would prefer not to. It is slow, it is lonely, and the tool rarely thanks you. But a missing tool is a gap in the medium, and gaps in the medium are where the interesting things leak through.",
+      "So I have built a way to see harmony as colour, because nobody had shown me one. I have built a way to hear a room before it existed. I have built a crew of patient machines that do the parts of my work I understand well enough to explain. I gave the head of that crew a name and a suit, which was unnecessary and is the thing people ask about most.",
+      "Every tool I build ends up teaching me the thing I built it to avoid learning. I have made peace with this.",
+    ],
+  },
+  {
+    id: "physics",
+    title: "Physics before taste",
+    paragraphs: [
+      "I was trained as an engineer and raised as an artist, in that order and at the same time. The engineer wants to know why. The artist wants to know whether. For a long time I thought these were two people arguing. Now I think they are one person asking the question twice.",
+      "Taste is what you call physics you have not written down yet. The interval that sounds right sounds right for a reason. The colour that sits well next to another sits well for a reason. The layout that breathes breathes because of a ratio somebody worked out centuries ago and forgot to tell the designers. I would rather know the reason. It makes me slower to start and much faster to finish.",
+      "When the numbers and the eye disagree, I check the numbers first. The eye has a history of lying to me about my own work.",
+    ],
+  },
+  {
+    id: "silence",
+    title: "Silence",
+    paragraphs: [
+      "Most of making something is removing things.",
+      "The space between notes is where the music lives. The empty area on a page is what makes the text readable. The feature you did not ship is the reason the product still works. I spend more time deleting than creating, and I have learned to count the deleting as the work. On a good day I remove something nobody will miss. On a great day I remove something people would have defended.",
+      "This page used to be longer.",
+    ],
+  },
+  {
+    id: "elsewhere",
+    title: "Elsewhere",
+    paragraphs: [
+      "I have lived in several countries and worked, in the remote sense, in several more. I have learned enough of three alphabets to be dangerous in all of them. Moving taught me the thing no studio ever did: nothing about a place is natural, every rule is a decision somebody made once, and most of them can be redesigned.",
+      "I keep the same workspace everywhere. A desk, a screen, an instrument within reach, and a window. The window is not optional. I have tested this.",
+    ],
+  },
+  {
+    id: "humble",
+    title: "Humble",
+    paragraphs: [
+      "Everything above is true. I have checked it twice, with an equation and with a mirror.",
+      "If you came here expecting a list of jobs, dates, and clients, I understand, and the links below will take you to places that keep those lists more faithfully than I do. This page is not for that. It is for the one idea I have, which is that light, sound, and attention are one thing, and that a person who learns the laws of one is already most of the way to the others.",
+      "The rest is practice. And humility, of which I have, as noted, the most.",
+    ],
+  },
+];
+
+const links = [
+  { label: "GitHub", href: "https://github.com/artlipsky" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/artlipsky/" },
+  { label: "Upwork", href: "https://www.upwork.com/freelancers/~0117c148f49314541b" },
+  { label: "Behance", href: "https://www.behance.net/artlipsky" },
+  { label: "Dribbble", href: "https://dribbble.com/artlipsky" },
+  { label: "YouTube", href: "https://www.youtube.com/@artlipsky" },
+];
 ---
 
 <style>
   .hero-title,
   .hero-sub {
     opacity: 0;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-fill-mode: forwards;
+    animation: hero-rise 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   .hero-title {
-    animation-name: hero-rise;
-    animation-duration: 1.2s;
     animation-delay: 0.8s;
   }
   .hero-sub {
-    animation-name: hero-rise;
-    animation-duration: 1.2s;
     animation-delay: 1.05s;
   }
-
   @keyframes hero-rise {
     0% {
       opacity: 0;
@@ -36,34 +125,175 @@ import Logo from "../components/astro/Logo.astro";
       filter: blur(0);
     }
   }
-
+  .chapter {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .chapter.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .chapter p:first-of-type {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+  }
+  @media (min-width: 768px) {
+    .chapter p:first-of-type {
+      font-size: 1.75rem;
+    }
+  }
+  .chapter p:last-of-type {
+    color: var(--foreground);
+    font-style: italic;
+  }
+  .wave-rule {
+    stroke: currentColor;
+    stroke-width: 1.25;
+    fill: none;
+    opacity: 0.35;
+  }
+  .ripple {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 9999px;
+    border: 1px solid currentColor;
+    opacity: 0.6;
+    pointer-events: none;
+    animation: ripple 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 50;
+  }
+  @keyframes ripple {
+    to {
+      transform: scale(40);
+      opacity: 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .hero-title,
     .hero-sub {
       animation: none;
       opacity: 1;
+    }
+    .chapter {
+      opacity: 1;
       transform: none;
-      filter: none;
+      transition: none;
+    }
+    .ripple {
+      display: none;
     }
   }
 </style>
 
-<Layout>
-  <main class="flex flex-col justify-center items-center gap-10 p-8 min-h-screen text-center">
-    <div class="w-40 sm:w-56 md:w-60">
+<Layout
+  title="lipsky.pro"
+  description="Light, sound and attention are one phenomenon in three frequency bands. Arthur Lipsky on how he works with all three."
+>
+  <header
+    class="flex flex-col justify-center items-center gap-10 p-8 min-h-screen text-center"
+  >
+    <a href="/" aria-label="lipsky.pro" class="w-40 sm:w-56 md:w-60">
       <Logo />
-    </div>
+    </a>
     <div class="flex flex-col gap-4 max-w-2xl">
-      <h1
-        class="hero-title font-semibold text-3xl md:text-4xl text-balance"
-      >
-        The greatest developer, designer, and musician
+      <h1 class="hero-title font-semibold text-3xl md:text-4xl text-balance">
+        The greatest developer, designer, and musician.
       </h1>
-      <p
-        class="hero-sub text-muted text-base md:text-lg text-balance"
-      >
+      <p class="hero-sub text-muted text-base md:text-lg text-balance">
         Also the most humble.
       </p>
     </div>
+  </header>
+
+  <main class="mx-auto px-6 md:px-8 pt-8 md:pt-16 pb-16 md:pb-28 max-w-2xl">
+
+    {
+      chapters.map((chapter, index) => (
+        <section id={chapter.id} class="chapter mb-24 md:mb-32">
+          <div class="flex items-baseline gap-4 mb-7">
+            <span class="font-display text-muted text-xs tracking-widest uppercase tabular-nums">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <h2 class="font-semibold text-2xl md:text-4xl">{chapter.title}</h2>
+          </div>
+          <div class="flex flex-col gap-6 text-muted text-lg md:text-xl leading-relaxed">
+            {chapter.paragraphs.map((text) => (
+              <p>{text}</p>
+            ))}
+          </div>
+          <svg
+            class="mt-16 md:mt-20 w-full h-6 text-muted"
+            viewBox="0 0 600 24"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="wave-rule"
+              d={`M0 12 ${Array.from({ length: 12 }, (_, i) => `Q${i * 50 + 12.5} ${index % 2 ? 24 : 0} ${i * 50 + 25} 12 T${i * 50 + 50} 12`).join(" ")}`}
+            />
+          </svg>
+        </section>
+      ))
+    }
+
+    <footer class="chapter flex flex-col gap-10">
+      <p class="text-muted text-base md:text-lg leading-relaxed">
+        <span class="font-display text-foreground">This page.</span> Written
+        by hand, set in two typefaces, kept in the dark because the dark is where
+        waves are easiest to see. If you tapped the screen while reading and
+        something rippled, that was intentional. If nothing rippled, that was
+        also intentional. I am still deciding.
+      </p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                rel="me noopener"
+                target="_blank"
+                class="text-muted hover:text-foreground underline underline-offset-4 transition-colors"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </footer>
   </main>
 </Layout>
+
+<script>
+  const chapters = document.querySelectorAll<HTMLElement>(".chapter");
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { rootMargin: "0px 0px -12% 0px" },
+  );
+  chapters.forEach((chapter) => observer.observe(chapter));
+
+  document.addEventListener("pointerdown", (event) => {
+    if ((event.target as HTMLElement).closest("a")) return;
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+    ripple.style.left = `${event.clientX}px`;
+    ripple.style.top = `${event.clientY}px`;
+    document.body.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove());
+  });
+</script>
